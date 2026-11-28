@@ -1,93 +1,6 @@
 
-import {
-  Microscope,
-  MapPin,
-  FlaskConical,
-  Building2,
-  Radio,
-  Droplet,
-  Recycle,
-} from "lucide-react";
-
-const milestones = [
-  {
-    year: "2000",
-    title: "Foundation & Inception",
-    icon: Microscope,
-    color: "#f28c00",
-    light: "#fff5e7",
-    border: "#f28c00",
-    left: 7.5,
-    top: 330,
-    node: { x: 90, y: 625 },
-  },
-  {
-    year: "2005",
-    title: "Chennai Branch",
-    icon: MapPin,
-    color: "#55a900",
-    light: "#f2f9e9",
-    border: "#55a900",
-    left: 21,
-    top: 285,
-    node: { x: 250, y: 585 },
-  },
-  {
-    year: "2012",
-    title: "Specific Inoculants",
-    icon: FlaskConical,
-    color: "#08a98e",
-    light: "#e9faf6",
-    border: "#08a98e",
-    left: 35,
-    top: 240,
-    node: { x: 415, y: 545 },
-  },
-  {
-    year: "2017",
-    title: "Hyderabad & Pharma",
-    icon: Building2,
-    color: "#08623d",
-    light: "#eaf5ef",
-    border: "#08623d",
-    left: 49,
-    top: 205,
-    node: { x: 580, y: 510 },
-  },
-  {
-    year: "2021",
-    title: "IoT CEMS Telemetry",
-    icon: Radio,
-    color: "#0878c9",
-    light: "#eaf5fc",
-    border: "#0878c9",
-    left: 63,
-    top: 180,
-    node: { x: 745, y: 480 },
-  },
-  {
-    year: "2024",
-    title: "ZLD & Pure Water",
-    icon: Droplet,
-    color: "#55a900",
-    light: "#f2f9e9",
-    border: "#55a900",
-    left: 77,
-    top: 145,
-    node: { x: 910, y: 425 },
-  },
-  {
-    year: "2030",
-    title: "1,000+ ZLD Target",
-    icon: Recycle,
-    color: "#078443",
-    light: "#eaf7ef",
-    border: "#078443",
-    left: 91,
-    top: 110,
-    node: { x: 1070, y: 390 },
-  },
-];
+import { useEffect, useState } from "react";
+import { getPublicRoadmap } from "../api/roadmapApi";
 
 function Road() {
   const roadPath =
@@ -188,15 +101,122 @@ function Road() {
 }
 
 export default function StrategicRoadmap() {
+  const [milestones, setMilestones] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let mounted = true;
+
+    const fetchRoadmap = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await getPublicRoadmap();
+
+        if (!mounted) return;
+
+        const data = Array.isArray(response?.data)
+          ? response.data
+          : [];
+
+        const sortedData = [...data].sort(
+          (a, b) =>
+            Number(a.sortOrder ?? 0) - Number(b.sortOrder ?? 0)
+        );
+
+        setMilestones(sortedData);
+      } catch (err) {
+        console.error("Fetch roadmap error:", err);
+
+        if (mounted) {
+          setError(
+            err.response?.data?.message ||
+              "Unable to load strategic roadmap."
+          );
+        }
+      } finally {
+        if (mounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchRoadmap();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  // Loading state
+  if (loading) {
+    return (
+      <main className="w-full bg-white px-4 py-10 sm:px-6 lg:px-10">
+        <div className="mx-auto max-w-[1440px] text-center">
+          <p className="text-sm font-medium text-[#12603b]">
+            Loading strategic roadmap...
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <main className="w-full bg-white px-4 py-10 sm:px-6 lg:px-10">
+        <div className="mx-auto max-w-[1440px] text-center">
+          <p className="text-sm font-medium text-red-600">
+            {error}
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  // Empty state
+  if (milestones.length === 0) {
+    return (
+      <main className="w-full bg-white px-4 py-10 sm:px-6 lg:px-10">
+        <div className="mx-auto max-w-[1440px] text-center">
+          <p className="text-sm text-gray-500">
+            No roadmap milestones are currently available.
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  // Dynamic desktop positions
+  const desktopMilestones = milestones.map((item, index) => {
+    const count = milestones.length;
+    const progress = count === 1 ? 0.5 : index / (count - 1);
+
+    return {
+      ...item,
+
+      left: 7.5 + progress * 83.5,
+
+      top: 330 - progress * 220,
+
+      node: {
+        x: 90 + progress * 980,
+        y: 625 - progress * 235,
+      },
+
+      color: item.color || "#078443",
+    };
+  });
+
   return (
     <main className="w-full overflow-hidden bg-white px-4 py-10 sm:px-6 lg:px-10">
-
       <section className="mx-auto max-w-[1440px]">
 
         {/* HEADER */}
         <header className="mb-8 text-center">
           <div className="mb-3 flex items-center justify-center gap-3">
-
             <p className="text-[10px] font-bold uppercase tracking-[4px] text-[#12603b] sm:text-xs">
               Strategic Roadmap
             </p>
@@ -210,12 +230,10 @@ export default function StrategicRoadmap() {
           <Road />
 
           {/* MILESTONES */}
-          {milestones.map((item) => {
-            const Icon = item.icon;
-
+          {desktopMilestones.map((item) => {
             return (
               <div
-                key={item.year}
+                key={item.id}
                 className="absolute z-10 w-[155px] -translate-x-1/2"
                 style={{
                   left: `${item.left}%`,
@@ -224,21 +242,12 @@ export default function StrategicRoadmap() {
               >
                 {/* MILESTONE CARD */}
                 <div
-                  className="relative rounded-[17px] border-2 bg-white px-3 pb-4 pt-8 text-center shadow-[0_8px_18px_rgba(15,50,30,0.10)] transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_14px_25px_rgba(15,50,30,0.16)]"
-                  style={{ borderColor: item.border }}
+                  className="relative rounded-[17px] border-2 bg-white px-3 pb-4 pt-3 text-center shadow-[0_8px_18px_rgba(15,50,30,0.10)] transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_14px_25px_rgba(15,50,30,0.16)]"
+                  style={{ borderColor: item.color }}
                 >
-
-                  {/* ICON */}
-                  <div
-                    className="absolute left-1/2 top-0 flex h-[58px] w-[58px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[15px] text-white shadow-md"
-                    style={{ backgroundColor: item.color }}
-                  >
-                    <Icon size={29} strokeWidth={2.2} />
-                  </div>
-
                   {/* YEAR */}
                   <div
-                    className="mx-auto mb-3 mt-1 rounded-full px-2 py-1.5 text-xl font-extrabold tracking-wide text-white"
+                    className="mx-auto mb-3 rounded-full px-2 py-1.5 text-xl font-extrabold tracking-wide text-white"
                     style={{ backgroundColor: item.color }}
                   >
                     {item.year}
@@ -271,8 +280,8 @@ export default function StrategicRoadmap() {
             preserveAspectRatio="none"
             className="pointer-events-none absolute inset-0 z-20 h-full w-full"
           >
-            {milestones.map((item) => (
-              <g key={item.year}>
+            {desktopMilestones.map((item) => (
+              <g key={item.id}>
                 <circle
                   cx={item.node.x}
                   cy={item.node.y}
@@ -289,30 +298,23 @@ export default function StrategicRoadmap() {
         {/* TABLET / MOBILE MILESTONES */}
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:hidden">
           {milestones.map((item, index) => {
-            const Icon = item.icon;
+            const color = item.color || "#078443";
 
             return (
               <article
-                key={item.year}
+                key={item.id}
                 className="relative overflow-hidden rounded-xl border border-[#dce8df] bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
               >
                 <div
                   className="absolute left-0 top-0 h-full w-1.5"
-                  style={{ backgroundColor: item.color }}
+                  style={{ backgroundColor: color }}
                 />
 
                 <div className="flex items-center gap-4">
-                  <div
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-white"
-                    style={{ backgroundColor: item.color }}
-                  >
-                    <Icon size={24} />
-                  </div>
-
-                  <div>
+                  <div className="min-w-0">
                     <p
                       className="text-2xl font-extrabold"
-                      style={{ color: item.color }}
+                      style={{ color }}
                     >
                       {item.year}
                     </p>
@@ -327,8 +329,10 @@ export default function StrategicRoadmap() {
                   <div
                     className="h-1 rounded-full"
                     style={{
-                      backgroundColor: item.color,
-                      width: `${((index + 1) / milestones.length) * 100}%`,
+                      backgroundColor: color,
+                      width: `${
+                        ((index + 1) / milestones.length) * 100
+                      }%`,
                     }}
                   />
                 </div>
@@ -336,7 +340,6 @@ export default function StrategicRoadmap() {
             );
           })}
         </div>
-
       </section>
     </main>
   );

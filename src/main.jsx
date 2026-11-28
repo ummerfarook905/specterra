@@ -11,7 +11,7 @@ import { AuthProvider } from "./admin/context/authContext";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <BrowserRouter basename="/specterra">
+    <BrowserRouter>
       <AuthProvider>
         <App />
       </AuthProvider>
