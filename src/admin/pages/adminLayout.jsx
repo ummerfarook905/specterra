@@ -9,7 +9,6 @@ import {
   BriefcaseBusiness,
   Map,
   Users,
-  LayoutDashboard,
 } from "lucide-react";
 
 export default function AdminLayout() {
