@@ -41,17 +41,11 @@ export default function AdminLayout() {
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
 
           {/* Logo */}
-          <NavLink to="/admin/services" className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#b4ff35] text-[#092b26]">
-              <LayoutDashboard size={22} />
-            </div>
-            <div>
-              <h1 className="text-lg font-bold tracking-wide">SPECTERRA</h1>
-              <p className="text-[10px] tracking-[2px] text-white/60">
-                ADMIN PANEL
-              </p>
-            </div>
-          </NavLink>
+          <img
+            src="/src/assets/footer.png"
+            alt="Specterra Logo"
+            className="h-12 w-auto max-w-[190px] object-contain"
+          />
 
           {/* Desktop Navigation */}
           <nav className="hidden items-center gap-2 md:flex">

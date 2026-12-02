@@ -15,7 +15,7 @@ export default function AdminLogin() {
   const [loading, setLoading] = useState(false);
 
   if (isAuthenticated) {
-    return <Navigate to="/admin/dashboard" replace />;
+    return <Navigate to="/admin/services" replace />;
   }
 
   const handleSubmit = async (e) => {
@@ -25,7 +25,7 @@ export default function AdminLogin() {
 
     try {
       await login({ email, password });
-      navigate("/admin/dashboard", { replace: true });
+      navigate("/admin/services", { replace: true });
     } catch (err) {
       setError(
         err.response?.data?.message ||
