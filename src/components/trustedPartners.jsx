@@ -1,58 +1,45 @@
-
-const partners = [
-  {
-    name: "SUEZ",
-    style: "text-[#17275c] text-[34px] font-extrabold tracking-tight",
-    symbol: "∞",
-    symbolStyle: "text-[#9acb00] text-[48px] font-bold",
-  },
-  {
-    name: "veolia",
-    style: "text-[#ed202b] text-[34px] font-bold tracking-tight",
-    symbol: "◉",
-    symbolStyle: "text-[#ed202b] text-[42px] font-bold",
-  },
-  {
-    name: "DOW",
-    style: "text-white text-[30px] font-bold tracking-wide",
-    symbol: "",
-    symbolStyle: "",
-  },
-  {
-    name: "GRUNDFOS",
-    style: "text-[#153d78] text-[25px] font-extrabold tracking-tight",
-    symbol: "✕",
-    symbolStyle: "text-[#153d78] text-[40px] font-bold",
-  },
-  {
-    name: "TORAY",
-    style: "text-[#12448d] text-[34px] font-extrabold italic tracking-tight",
-    symbol: "〞",
-    symbolStyle: "text-[#12448d] text-[30px] font-bold",
-  },
-  {
-    name: "ThermoFisher",
-    subtitle: "SCIENTIFIC",
-    style: "text-[#e5252b] text-[23px] font-extrabold tracking-tight",
-    symbol: "",
-    symbolStyle: "",
-  },
-  {
-    name: "xylem",
-    subtitle: "Let's Solve Water.",
-    style: "text-[#159bc4] text-[37px] font-bold tracking-tight",
-    symbol: "",
-    symbolStyle: "",
-  },
-  {
-    name: "ECOLAB",
-    style: "text-[#0874c9] text-[34px] font-extrabold tracking-tight",
-    symbol: "",
-    symbolStyle: "",
-  },
-];
+import { useEffect, useState } from "react";
+import { getPublicPartners } from "../api/partnersApi";
+import PartnerMark from "./partnerMark";
 
 export default function TrustedPartners() {
+  const [partners, setPartners] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let mounted = true;
+
+    const fetchPartners = async () => {
+      try {
+        const response = await getPublicPartners();
+
+        if (mounted) {
+          setPartners(Array.isArray(response?.data) ? response.data : []);
+        }
+      } catch (err) {
+        console.error("Fetch partners error:", err);
+
+        if (mounted) {
+          setError("Unable to load our partners right now.");
+        }
+      } finally {
+        if (mounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchPartners();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  // Nothing to show when every partner is deleted or inactive
+  if (!loading && !error && partners.length === 0) return null;
+
   return (
     <main className="w-full bg-[#eaf0ed] px-4 py-6 sm:px-6">
 
@@ -68,51 +55,23 @@ export default function TrustedPartners() {
 
         </div>
 
-        {/* PARTNER LOGO GRID */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-
-          {partners.map((partner) => (
-            <div
-              key={partner.name}
-              className="group flex min-h-[120px] items-center justify-center rounded-xl border border-[#dce6e0] bg-gradient-to-br from-white to-[#f8fbf9] px-3 py-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#8cae91] hover:shadow-[0_10px_25px_rgba(6,54,41,0.10)]"
-            >
-
-              {/* PARTNER WORDMARK */}
-              <div className="flex flex-col items-center justify-center">
-
-                <div className="flex items-center justify-center gap-2">
-
-                  {partner.symbol && (
-                    <span className={partner.symbolStyle}>
-                      {partner.symbol}
-                    </span>
-                  )}
-
-                  {partner.name === "DOW" ? (
-                    <span className="flex h-14 w-32 items-center justify-center bg-[#ed1c2e] [clip-path:polygon(50%_0%,100%_50%,50%_100%,0%_50%)]">
-                      <span className={partner.style}>
-                        DOW
-                      </span>
-                    </span>
-                  ) : (
-                    <span className={partner.style}>
-                      {partner.name}
-                    </span>
-                  )}
-
-                </div>
-
-                {partner.subtitle && (
-                  <span className="mt-0.5 text-[12px] font-semibold tracking-[3px] text-[#343b40]">
-                    {partner.subtitle}
-                  </span>
-                )}
-
+        {loading || error ? (
+          <p className="py-10 text-center text-sm font-medium text-[#12603b]">
+            {error || "Loading partners..."}
+          </p>
+        ) : (
+          /* PARTNER LOGO GRID */
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {partners.map((partner) => (
+              <div
+                key={partner.id}
+                className="group flex min-h-[120px] items-center justify-center overflow-hidden rounded-xl border border-[#dce6e0] bg-gradient-to-br from-white to-[#f8fbf9] px-3 py-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#8cae91] hover:shadow-[0_10px_25px_rgba(6,54,41,0.10)]"
+              >
+                <PartnerMark partner={partner} />
               </div>
-            </div>
-          ))}
-
-        </div>
+            ))}
+          </div>
+        )}
 
       </section>
     </main>

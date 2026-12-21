@@ -1,10 +1,15 @@
 
 import { useState, useEffect } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
-import { Menu, X, ArrowRight } from "lucide-react";
+import { Menu, X, ArrowRight, Phone } from "lucide-react";
 
 import logoIcon from "../assets/logo.png";
 import logoName from "../assets/name.png";
+
+const phoneNumbers = [
+  { label: "+91 9188330335", tel: "+919188330335" },
+  { label: "+91 8075364268", tel: "+918075364268" },
+];
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -129,6 +134,20 @@ export default function Navbar() {
             ))}
           </div>
 
+          {/* RIGHT - PHONE NUMBERS */}
+          <div className="hidden lg:flex flex-col ml-auto mr-3 xl:mr-5 shrink-0">
+            {phoneNumbers.map((phone) => (
+              <a
+                key={phone.tel}
+                href={`tel:${phone.tel}`}
+                className="flex items-center gap-1.5 whitespace-nowrap text-[12px] xl:text-[13px] leading-5 font-semibold text-white/90 hover:text-[#b4ff35] transition-colors duration-300"
+              >
+                <Phone size={12} className="hidden xl:block text-[#a8f52e]" />
+                {phone.label}
+              </a>
+            ))}
+          </div>
+
           {/* RIGHT - GET STARTED */}
           <Link
             to="/contact"
@@ -218,6 +237,19 @@ export default function Navbar() {
               </div>
 
               <div className="border-t border-white/10 my-3" />
+
+              <div className="flex flex-col gap-1 mb-3">
+                {phoneNumbers.map((phone) => (
+                  <a
+                    key={phone.tel}
+                    href={`tel:${phone.tel}`}
+                    className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-white/80 hover:text-white hover:bg-white/5 transition-colors duration-200"
+                  >
+                    <Phone size={16} className="text-[#a8f52e]" />
+                    {phone.label}
+                  </a>
+                ))}
+              </div>
 
               <Link
                 to="/contact"

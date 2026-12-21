@@ -16,6 +16,8 @@ import AdminLayout from "./admin/pages/adminLayout";
 import AdminServices from "./admin/pages/services";
 import AdminRoadmap from "./admin/pages/roadmap";
 import AdminTeam from "./admin/pages/teamManagement";
+import AdminPartners from "./admin/pages/partners";
+import AdminAbout from "./admin/pages/about";
 
 import ProtectedRoute from "./admin/components/protectedRoute";
 
@@ -51,6 +53,10 @@ function App() {
         <Route path="roadmap" element={<AdminRoadmap />} />
 
         <Route path="team" element={<AdminTeam />} />
+
+        <Route path="partners" element={<AdminPartners />} />
+
+        <Route path="about" element={<AdminAbout />} />
       </Route>
     </Routes>
   );

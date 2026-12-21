@@ -9,6 +9,8 @@ import {
   BriefcaseBusiness,
   Map,
   Users,
+  Handshake,
+  Info,
 } from "lucide-react";
 
 export default function AdminLayout() {
@@ -20,6 +22,8 @@ export default function AdminLayout() {
     { name: "Services", path: "/admin/services", icon: BriefcaseBusiness },
     { name: "Roadmap", path: "/admin/roadmap", icon: Map },
     { name: "Team Management", path: "/admin/team", icon: Users },
+    { name: "Partners", path: "/admin/partners", icon: Handshake },
+    { name: "About", path: "/admin/about", icon: Info },
   ];
 
   const handleLogout = async () => {
@@ -47,7 +51,7 @@ export default function AdminLayout() {
           />
 
           {/* Desktop Navigation */}
-          <nav className="hidden items-center gap-2 md:flex">
+          <nav className="hidden items-center gap-2 xl:flex">
             {navItems.map((item) => {
               const Icon = item.icon;
 
@@ -61,7 +65,7 @@ export default function AdminLayout() {
           </nav>
 
           {/* Admin Details */}
-          <div className="hidden items-center gap-4 md:flex">
+          <div className="hidden items-center gap-4 xl:flex">
             <div className="text-right">
               <p className="text-sm font-semibold">
                 {admin?.name || "Administrator"}
@@ -81,7 +85,7 @@ export default function AdminLayout() {
           {/* Mobile Menu Button */}
           <button
             onClick={() => setMobileMenu(!mobileMenu)}
-            className="rounded-lg p-2 hover:bg-white/10 md:hidden"
+            className="rounded-lg p-2 hover:bg-white/10 xl:hidden"
           >
             {mobileMenu ? <X size={24} /> : <Menu size={24} />}
           </button>
@@ -89,7 +93,7 @@ export default function AdminLayout() {
 
         {/* Mobile Navigation */}
         {mobileMenu && (
-          <div className="border-t border-white/10 bg-[#092b26] p-4 md:hidden">
+          <div className="border-t border-white/10 bg-[#092b26] p-4 xl:hidden">
             <nav className="flex flex-col gap-2">
               {navItems.map((item) => {
                 const Icon = item.icon;

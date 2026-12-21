@@ -46,7 +46,7 @@ function ContactLine({ icon: Icon, children, href }) {
 
 export default function Footer() {
   return (
-    <footer className="w-full bg-[#f0f4f2] px-5 py-10 text-[#424b46] sm:px-7 lg:px-10 lg:py-12">
+    <footer className="w-full bg-[#f0f4f2] px-5 pb-24 pt-10 text-[#424b46] sm:px-7 lg:px-10 lg:pt-12">
       <div className="mx-auto max-w-[1600px]">
         {/* FIVE-COLUMN FOOTER */}
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-[1.55fr_0.72fr_1.25fr_1fr_1.15fr] lg:gap-0">
@@ -111,6 +111,7 @@ export default function Footer() {
           <section className="border-t border-[#cbd8d0] pt-6 sm:border-t-0 sm:pt-0 lg:border-l lg:px-6 lg:pt-0">
             <FooterHeading>Head Office</FooterHeading>
             <div className="space-y-5 text-sm leading-5">
+              <p className="font-semibold text-[#063629]">SPECTERRA GEOTECH PRIVATE LIMITED</p>
               <ContactLine icon={MapPin}>
                 Ramankeriyil Building,<br />
                 Chengalam South PO,<br />
@@ -122,6 +123,10 @@ export default function Footer() {
               <ContactLine icon={Mail} href="mailto:project@specterra.in">
                 <strong className="font-serif text-[#222]">Email:</strong> project@specterra.in
               </ContactLine>
+              <div className="space-y-1 break-words">
+                <p><strong className="font-serif text-[#222]">CIN:</strong> U41000KL2021PTC070741</p>
+                <p><strong className="font-serif text-[#222]">GSTIN:</strong> 32ABGCS7907Q1ZQ</p>
+              </div>
             </div>
           </section>
 
@@ -156,7 +161,7 @@ export default function Footer() {
         {/* BOTTOM FOOTER */}
         <div className="mt-10 flex flex-col items-start justify-between gap-5 border-t border-[#9fb9a9] pt-5 lg:flex-row lg:items-center">
           <p className="text-xs leading-5 text-[#46504b]">
-            © 2025 Specterra Engineering &amp; Environmental Pvt. Ltd. All rights
+            © 2025 SPECTERRA GEOTECH PRIVATE LIMITED. All rights
             reserved. Registered ISO Certified Enterprise.
           </p>
           
