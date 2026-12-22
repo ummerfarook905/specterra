@@ -30,6 +30,9 @@ function enquiryMessage(form) {
 }
 
 function errorText(body) {
+  const fields = Array.isArray(body?.errors?.fields) ? body.errors.fields : [];
+  if (fields.some((f) => /phone/i.test(f))) return "Please enter a valid phone number, e.g. +91 98765 43210.";
+  if (fields.length) return `Please check the form: ${fields.join(", ")}.`;
   const message = body?.message ?? body?.error;
   if (Array.isArray(message)) return message.join(", ");
   if (typeof message === "string" && message) return message;
