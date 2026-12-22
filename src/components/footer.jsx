@@ -198,9 +198,9 @@ export default function Footer() {
 
   <Link
     to="/admin/login"
-    className="inline-flex items-center gap-2 rounded-md bg-[#104735] px-4 py-2 font-serif text-xs font-bold text-white transition-all hover:bg-[#17613e]"
+    className="inline-flex items-center gap-2 rounded-md px-4 py-2 font-serif text-xs text-[#063629] font-bold transition-all "
   >
-    Admin Login
+    Login
   </Link>
 </nav>
 

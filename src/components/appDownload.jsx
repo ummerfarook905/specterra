@@ -3,7 +3,7 @@ import { Download } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 
 // Replace this with your actual app download URL
-const APP_DOWNLOAD_URL = "https://your-domain.com/download";
+const APP_DOWNLOAD_URL = "https://play.google.com/store/apps/details?id=com.specterra.specterra_staff";
 
 export default function AppDownload() {
   return (
