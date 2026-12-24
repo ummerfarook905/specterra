@@ -1,42 +1,6 @@
 
-import { useState } from "react";
-
-// Enquiries go straight into the Specterra CRM (Enquiries page).
-const CRM_API_URL = (
-  import.meta.env.VITE_CRM_API_URL || "https://crm.nextradev.com/api/v1"
-).replace(/\/+$/, "");
-
-const emptyForm = {
-  fullName: "",
-  company: "",
-  industry: "",
-  service: "",
-  phone: "",
-  email: "",
-  requirements: "",
-};
-
-function enquiryMessage(form) {
-  const lines = [
-    "Source: Website enquiry form (specterra.in)",
-    `Industry: ${form.industry.trim()}`,
-    form.service.trim() && `Requested service: ${form.service.trim()}`,
-  ].filter(Boolean);
-  const requirements = form.requirements.trim();
-  return requirements
-    ? `${lines.join("\n")}\n\nRequirements:\n${requirements}`
-    : lines.join("\n");
-}
-
-function errorText(body) {
-  const fields = Array.isArray(body?.errors?.fields) ? body.errors.fields : [];
-  if (fields.some((f) => /phone/i.test(f))) return "Please enter a valid phone number, e.g. +91 98765 43210.";
-  if (fields.length) return `Please check the form: ${fields.join(", ")}.`;
-  const message = body?.message ?? body?.error;
-  if (Array.isArray(message)) return message.join(", ");
-  if (typeof message === "string" && message) return message;
-  return "We could not send your request. Please try again or call us.";
-}
+import { useEffect, useState } from "react";
+import { getActiveServiceGroups, submitEnquiry } from "../api/enquiryApi";
 import {
   PhoneCall,
   MailCheck,
@@ -46,10 +10,53 @@ import {
   Send,
 } from "lucide-react";
 
+const emptyForm = {
+  fullName: "",
+  company: "",
+  service: "",
+  phone: "",
+  email: "",
+  requirements: "",
+};
+
+const OTHER_SERVICE = "Other / not sure";
+
+const getSubmitError = (err) => {
+  if (err.response?.status === 429) {
+    return "Too many requests. Please wait a minute and try again.";
+  }
+
+  // The API lists the invalid fields when validation fails
+  const fields = err.response?.data?.errors?.fields;
+  if (Array.isArray(fields)) return `Please check the form: ${fields.join(", ")}.`;
+
+  return "We could not send your request. Please try again, or call us directly.";
+};
+
 export default function Contact() {
   const [formData, setFormData] = useState(emptyForm);
   const [sending, setSending] = useState(false);
-  const [status, setStatus] = useState(null); // { ok: boolean, text: string }
+  const [status, setStatus] = useState(null);
+
+  // null while loading; empty if the services could not be loaded
+  const [serviceGroups, setServiceGroups] = useState(null);
+
+  useEffect(() => {
+    let mounted = true;
+
+    getActiveServiceGroups()
+      .then((groups) => {
+        if (mounted) setServiceGroups(groups);
+      })
+      .catch((err) => {
+        console.error("Fetch services error:", err);
+        if (mounted) setServiceGroups([]);
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const handleChange = (e) => {
     setFormData({
@@ -61,45 +68,27 @@ export default function Contact() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (sending) return;
+
     setSending(true);
     setStatus(null);
+
     try {
-      const response = await fetch(`${CRM_API_URL}/enquiries`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: formData.fullName.trim(),
-          companyName: formData.company.trim(),
-          phone: formData.phone.replace(/[^\d+\s-]/g, "").trim(),
-          email: formData.email.trim(),
-          requestedService: formData.service.trim() || undefined,
-          message: enquiryMessage(formData),
-        }),
-      });
-      const body = await response.json().catch(() => null);
-      if (!response.ok) {
-        setStatus({
-          ok: false,
-          text:
-            response.status === 429
-              ? "Too many requests. Please wait a minute and try again."
-              : errorText(body),
-        });
-        return;
-      }
-      const reference = body?.data?.enquiryNumber;
+      const isListedService = serviceGroups?.some((group) =>
+        group.services.some((service) => service.id === formData.service)
+      );
+
+      await submitEnquiry(
+        formData,
+        isListedService ? formData.service : undefined
+      );
       setFormData(emptyForm);
       setStatus({
-        ok: true,
-        text: reference
-          ? `Thank you. Your request ${reference} has been received. Our team will contact you shortly.`
-          : "Thank you. Your request has been received. Our team will contact you shortly.",
+        type: "success",
+        text: "Thank you. Your technical request has been sent, and our team will contact you.",
       });
-    } catch {
-      setStatus({
-        ok: false,
-        text: "We could not reach our server. Please check your connection or call us.",
-      });
+    } catch (err) {
+      console.error("Submit enquiry error:", err);
+      setStatus({ type: "error", text: getSubmitError(err) });
     } finally {
       setSending(false);
     }
@@ -285,51 +274,12 @@ export default function Contact() {
 
               <div>
                 <label className={labelStyle}>
-                  Industry Type / Sector *
-                </label>
-
-                <input
-                  type="text"
-                  name="industry"
-                  maxLength={150}
-                  value={formData.industry}
-                  onChange={handleChange}
-                  placeholder="e.g. Pharmaceutical, Textile, Food Processing"
-                  className={inputStyle}
-                  required
-                />
-              </div>
-
-              <div>
-                <label className={labelStyle}>
-                  Service Required 
-                </label>
-
-                <input
-                  type="text"
-                  name="service"
-                  value={formData.service}
-                  onChange={handleChange}
-                  placeholder="e.g. ETP installation, AMC, Borewell survey"
-                  className={inputStyle}
-                  maxLength={150}
-                />
-              </div>
-
-            </div>
-
-            {/* Third Row */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-              <div>
-                <label className={labelStyle}>
                   Phone Number *
                 </label>
 
                 <input
                   type="tel"
                   name="phone"
-                  maxLength={20}
                   value={formData.phone}
                   onChange={handleChange}
                   placeholder="+91 98765 43210"
@@ -361,6 +311,52 @@ export default function Contact() {
 
             </div>
 
+            {/* Service */}
+            <div>
+              <label htmlFor="contact-service" className={labelStyle}>
+                Service Required
+              </label>
+
+              {serviceGroups?.length === 0 ? (
+                /* Services could not be loaded, so let visitors type one */
+                <input
+                  id="contact-service"
+                  type="text"
+                  name="service"
+                  maxLength={150}
+                  value={formData.service}
+                  onChange={handleChange}
+                  placeholder="e.g. ETP installation"
+                  className={inputStyle}
+                />
+              ) : (
+                <select
+                  id="contact-service"
+                  name="service"
+                  value={formData.service}
+                  onChange={handleChange}
+                  disabled={!serviceGroups}
+                  className={`${inputStyle} cursor-pointer disabled:cursor-wait`}
+                >
+                  <option value="">
+                    {serviceGroups ? "Select a service" : "Loading services..."}
+                  </option>
+
+                  {serviceGroups?.map((group) => (
+                    <optgroup key={group.name} label={group.name}>
+                      {group.services.map((service) => (
+                        <option key={service.id} value={service.id}>
+                          {service.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+
+                  <option value={OTHER_SERVICE}>{OTHER_SERVICE}</option>
+                </select>
+              )}
+            </div>
+
             {/* Requirements */}
             <div>
               <label className={labelStyle}>
@@ -369,7 +365,7 @@ export default function Contact() {
 
               <textarea
                 name="requirements"
-                maxLength={1500}
+                maxLength={1800}
                 value={formData.requirements}
                 onChange={handleChange}
                 rows={3}
@@ -377,6 +373,20 @@ export default function Contact() {
                 className="w-full h-[88px] px-4 py-3 text-[14px] leading-[23px] text-gray-800 placeholder:text-[#9ca7b7] bg-white border border-[#f1f2f1] rounded-[2px] outline-none focus:border-[#174b39] transition-all resize-none"
               />
             </div>
+
+            {/* Submission result */}
+            {status && (
+              <p
+                role={status.type === "error" ? "alert" : "status"}
+                className={`rounded-[3px] px-4 py-3 text-[13px] leading-5 ${
+                  status.type === "error"
+                    ? "bg-red-50 text-red-700"
+                    : "bg-[#eaf5e0] text-[#063629]"
+                }`}
+              >
+                {status.text}
+              </p>
+            )}
 
             {/* Bottom Section */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-0">
@@ -389,26 +399,13 @@ export default function Contact() {
               <button
                 type="submit"
                 disabled={sending}
-                className="w-full sm:w-[265px] h-[36px] bg-[#104735] hover:bg-[#002c20] disabled:opacity-60 disabled:cursor-wait text-white font-serif font-bold text-[13px] rounded-[4px] shadow-md flex items-center justify-center gap-2 transition-colors duration-300"
+                className="disabled:cursor-not-allowed disabled:opacity-60 w-full sm:w-[265px] h-[36px] bg-[#104735] hover:bg-[#002c20] text-white font-serif font-bold text-[13px] rounded-[4px] shadow-md flex items-center justify-center gap-2 transition-colors duration-300"
               >
                 {sending ? "Sending..." : "Submit Technical Request"}
                 <Send size={15} />
               </button>
 
             </div>
-
-            {status && (
-              <p
-                role={status.ok ? "status" : "alert"}
-                className={`text-[13px] leading-[20px] rounded-[3px] px-4 py-3 ${
-                  status.ok
-                    ? "bg-[#eef7e2] text-[#2f5a07]"
-                    : "bg-[#fdecec] text-[#9b1c1c]"
-                }`}
-              >
-                {status.text}
-              </p>
-            )}
 
           </form>
 
