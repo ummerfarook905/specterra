@@ -12,16 +12,15 @@ const emptyForm = {
   industry: "",
   service: "",
   phone: "",
-  location: "",
+  email: "",
   requirements: "",
 };
 
 function enquiryMessage(form) {
   const lines = [
-    "Source: Website enquiry form (specterra.nextradev.com)",
+    "Source: Website enquiry form (specterra.in)",
     `Industry: ${form.industry.trim()}`,
     form.service.trim() && `Requested service: ${form.service.trim()}`,
-    `Service location: ${form.location.trim()}`,
   ].filter(Boolean);
   const requirements = form.requirements.trim();
   return requirements
@@ -72,6 +71,7 @@ export default function Contact() {
           name: formData.fullName.trim(),
           companyName: formData.company.trim(),
           phone: formData.phone.replace(/[^\d+\s-]/g, "").trim(),
+          email: formData.email.trim(),
           requestedService: formData.service.trim() || undefined,
           message: enquiryMessage(formData),
         }),
@@ -346,10 +346,10 @@ export default function Contact() {
                 </label>
 
                 <input
-                  type="text"
-                  name="location"
-                  maxLength={200}
-                  value={formData.location}
+                  type="email"
+                  name="email"
+                  maxLength={255}
+                  value={formData.email}
                   onChange={handleChange}
                   placeholder="e.g. ramesh@company.com"
                   pattern="[^\s@]+@[^\s@]+\.[^\s@]+"
