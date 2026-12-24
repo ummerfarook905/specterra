@@ -60,7 +60,6 @@ export default function Contact() {
   };
 
   const handleSubmit = async (e) => {
-  const handleSubmit = async (e) => {
     e.preventDefault();
     if (sending) return;
     setSending(true);
@@ -255,7 +254,6 @@ export default function Contact() {
                   type="text"
                   name="fullName"
                   maxLength={150}
-                  maxLength={150}
                   value={formData.fullName}
                   onChange={handleChange}
                   placeholder="e.g. Ramesh Hegde"
@@ -272,7 +270,6 @@ export default function Contact() {
                 <input
                   type="text"
                   name="company"
-                  maxLength={150}
                   maxLength={150}
                   value={formData.company}
                   onChange={handleChange}
@@ -364,52 +361,6 @@ export default function Contact() {
 
             </div>
 
-            {/* Service */}
-            <div>
-              <label htmlFor="contact-service" className={labelStyle}>
-                Service Required
-              </label>
-
-              {serviceGroups?.length === 0 ? (
-                /* Services could not be loaded, so let visitors type one */
-                <input
-                  id="contact-service"
-                  type="text"
-                  name="service"
-                  maxLength={150}
-                  value={formData.service}
-                  onChange={handleChange}
-                  placeholder="e.g. ETP installation"
-                  className={inputStyle}
-                />
-              ) : (
-                <select
-                  id="contact-service"
-                  name="service"
-                  value={formData.service}
-                  onChange={handleChange}
-                  disabled={!serviceGroups}
-                  className={`${inputStyle} cursor-pointer disabled:cursor-wait`}
-                >
-                  <option value="">
-                    {serviceGroups ? "Select a service" : "Loading services..."}
-                  </option>
-
-                  {serviceGroups?.map((group) => (
-                    <optgroup key={group.name} label={group.name}>
-                      {group.services.map((service) => (
-                        <option key={service.id} value={service.id}>
-                          {service.name}
-                        </option>
-                      ))}
-                    </optgroup>
-                  ))}
-
-                  <option value={OTHER_SERVICE}>{OTHER_SERVICE}</option>
-                </select>
-              )}
-            </div>
-
             {/* Requirements */}
             <div>
               <label className={labelStyle}>
@@ -427,20 +378,6 @@ export default function Contact() {
               />
             </div>
 
-            {/* Submission result */}
-            {status && (
-              <p
-                role={status.type === "error" ? "alert" : "status"}
-                className={`rounded-[3px] px-4 py-3 text-[13px] leading-5 ${
-                  status.type === "error"
-                    ? "bg-red-50 text-red-700"
-                    : "bg-[#eaf5e0] text-[#063629]"
-                }`}
-              >
-                {status.text}
-              </p>
-            )}
-
             {/* Bottom Section */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-0">
 
@@ -454,7 +391,6 @@ export default function Contact() {
                 disabled={sending}
                 className="w-full sm:w-[265px] h-[36px] bg-[#104735] hover:bg-[#002c20] disabled:opacity-60 disabled:cursor-wait text-white font-serif font-bold text-[13px] rounded-[4px] shadow-md flex items-center justify-center gap-2 transition-colors duration-300"
               >
-                {sending ? "Sending..." : "Submit Technical Request"}
                 {sending ? "Sending..." : "Submit Technical Request"}
                 <Send size={15} />
               </button>
