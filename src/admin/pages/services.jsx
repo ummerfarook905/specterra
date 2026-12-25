@@ -923,7 +923,7 @@ export default function Services() {
                         </span>
 
                         <span className="mt-2 text-xs text-gray-400">
-                          PNG, JPG or WEBP · Compressed to 1 MB
+                          PNG, JPG or WEBP 
                         </span>
                       </button>
                     )}

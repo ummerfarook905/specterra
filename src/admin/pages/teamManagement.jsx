@@ -922,7 +922,7 @@ export default function TeamManagement() {
                         </p>
 
                         <p className="mt-3 text-xs text-gray-400">
-                          PNG, JPG or WEBP · Compressed to 1 MB
+                          PNG, JPG or WEBP 
                         </p>
                       </div>
                     )}
