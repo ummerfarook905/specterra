@@ -15,6 +15,11 @@ export const uploadImage = async (file) => {
   return response.data.data.image;
 };
 
-// Uploads are stored as "/uploads/<file>" on the backend's origin.
-export const getUploadUrl = (path) =>
-  path ? new URL(path, api.defaults.baseURL).href : "";
+// Uploads are stored as "/uploads/<file>" on the backend's origin. The API
+// address may be a full URL or a path on this site, such as "/api".
+export const getUploadUrl = (path) => {
+  if (!path) return "";
+
+  const apiUrl = new URL(api.defaults.baseURL, window.location.origin);
+  return new URL(path, apiUrl).href;
+};
