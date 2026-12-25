@@ -250,8 +250,8 @@ export default function TeamManagement() {
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      setImageError("Image size must be less than 5 MB.");
+    if (file.size > 20 * 1024 * 1024) {
+      setImageError("Image size must be less than 20 MB.");
 
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
@@ -922,7 +922,7 @@ export default function TeamManagement() {
                         </p>
 
                         <p className="mt-3 text-xs text-gray-400">
-                          PNG, JPG or WEBP · Maximum 5 MB
+                          PNG, JPG or WEBP · Compressed to 1 MB
                         </p>
                       </div>
                     )}

@@ -249,8 +249,8 @@ export default function Services() {
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      setImageError("Image size must be less than 5 MB.");
+    if (file.size > 20 * 1024 * 1024) {
+      setImageError("Image size must be less than 20 MB.");
       e.target.value = "";
       return;
     }
@@ -923,7 +923,7 @@ export default function Services() {
                         </span>
 
                         <span className="mt-2 text-xs text-gray-400">
-                          PNG, JPG or WEBP · Maximum 5 MB
+                          PNG, JPG or WEBP · Compressed to 1 MB
                         </span>
                       </button>
                     )}

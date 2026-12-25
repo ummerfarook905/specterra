@@ -1,8 +1,10 @@
 import api from "./axiosInstance";
+import { compressImage } from "../utils/compressImage";
 
+// Images over 1 MB are compressed in the browser before upload
 export const uploadImage = async (file) => {
   const formData = new FormData();
-  formData.append("image", file);
+  formData.append("image", await compressImage(file));
 
   const response = await api.post("/upload", formData, {
     headers: {

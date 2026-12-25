@@ -3,7 +3,7 @@ import { Loader2, Trash2, Upload } from "lucide-react";
 import { getUploadUrl, uploadImage } from "../../api/uploadApi";
 
 const LOGO_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const MAX_LOGO_SIZE = 5 * 1024 * 1024;
+const MAX_LOGO_SIZE = 20 * 1024 * 1024;
 
 // Drag-and-drop logo field. The file uploads as soon as it is chosen, and
 // onChange receives the stored path ("" when the logo is removed).
@@ -31,7 +31,7 @@ export default function LogoDropzone({
     }
 
     if (file.size > MAX_LOGO_SIZE) {
-      onError("Logo size must be 5 MB or less.");
+      onError("Logo size must be 20 MB or less.");
       return;
     }
 
@@ -111,7 +111,7 @@ export default function LogoDropzone({
           </span>
 
           <span className="text-xs text-gray-500">
-            PNG, JPG or WEBP, up to 5 MB
+            PNG, JPG or WEBP
           </span>
         </button>
 

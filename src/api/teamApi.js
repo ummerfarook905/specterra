@@ -1,4 +1,5 @@
 import  api  from "./axiosInstance";
+import { uploadImage } from "./uploadApi";
 
 export const getTeamMembers = async () => {
   const response = await api.get("/team");
@@ -30,15 +31,5 @@ export const deleteTeamMember = async (id) => {
   return response.data;
 };
 
-export const uploadTeamImage = async (file) => {
-  const formData = new FormData();
-  formData.append("image", file);
-
-  const response = await api.post("/upload", formData, {
-    headers: {
-      "Content-Type": undefined,
-    },
-  });
-
-  return response.data.data.image;
-};
+// Compressed to 1 MB or less before upload
+export const uploadTeamImage = uploadImage;
