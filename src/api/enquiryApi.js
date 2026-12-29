@@ -8,8 +8,11 @@ const CRM_API_URL = (
   import.meta.env.VITE_API_BASE_URL || "/api/v1"
 ).replace(/\/+$/, "");
 
-// Active services, grouped by main category: [{ name, services }]
-export const getActiveServiceGroups = async () => {
+const byName = (a, b) => a.name.localeCompare(b.name);
+
+// Active services as a category tree:
+// [{ name, subcategories: [{ name, services: [...] }] }]
+export const getActiveServiceTree = async () => {
   const services = [];
   let page = 1;
   let totalPages = 1;
@@ -26,29 +29,36 @@ export const getActiveServiceGroups = async () => {
     page += 1;
   }
 
-  const groups = new Map();
+  const categories = new Map();
 
   services.forEach((service) => {
-    const name =
-      service.category?.parent?.name ||
-      service.category?.name ||
-      "Other services";
+    // A service's category is the subcategory; its parent is the main category.
+    // A category without a parent is treated as both.
+    const subcategory = service.category?.name || "Other services";
+    const category = service.category?.parent?.name || subcategory;
 
-    if (!groups.has(name)) groups.set(name, []);
-    groups.get(name).push(service);
+    if (!categories.has(category)) categories.set(category, new Map());
+    const subcategories = categories.get(category);
+
+    if (!subcategories.has(subcategory)) subcategories.set(subcategory, []);
+    subcategories.get(subcategory).push(service);
   });
 
-  return [...groups]
-    .map(([name, items]) => ({ name, services: items }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  return [...categories]
+    .map(([name, subcategories]) => ({
+      name,
+      subcategories: [...subcategories]
+        .map(([subName, items]) => ({ name: subName, services: items }))
+        .sort(byName),
+    }))
+    .sort(byName);
 };
 
-// serviceId links the enquiry to a CRM service. Leave it out when the visitor
-// did not choose one from the list.
-export const submitEnquiry = async (form, serviceId) => {
-  // A service that is not in the CRM can only be sent as part of the message
+// serviceId links the enquiry to a CRM service. Without one, serviceNote
+// (such as a category, or a service the visitor typed) goes in the message.
+export const submitEnquiry = async (form, { serviceId, serviceNote } = {}) => {
   const message = [
-    !serviceId && form.service && `Service required: ${form.service.trim()}`,
+    serviceNote && `Service required: ${serviceNote}`,
     form.requirements.trim(),
   ]
     .filter(Boolean)

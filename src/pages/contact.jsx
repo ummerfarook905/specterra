@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { getActiveServiceGroups, submitEnquiry } from "../api/enquiryApi";
+import { getActiveServiceTree, submitEnquiry } from "../api/enquiryApi";
 import {
   PhoneCall,
   MailCheck,
@@ -13,13 +13,13 @@ import {
 const emptyForm = {
   fullName: "",
   company: "",
+  category: "",
+  subcategory: "",
   service: "",
   phone: "",
   email: "",
   requirements: "",
 };
-
-const OTHER_SERVICE = "Other / not sure";
 
 const getSubmitError = (err) => {
   if (err.response?.status === 429) {
@@ -39,18 +39,18 @@ export default function Contact() {
   const [status, setStatus] = useState(null);
 
   // null while loading; empty if the services could not be loaded
-  const [serviceGroups, setServiceGroups] = useState(null);
+  const [serviceTree, setServiceTree] = useState(null);
 
   useEffect(() => {
     let mounted = true;
 
-    getActiveServiceGroups()
-      .then((groups) => {
-        if (mounted) setServiceGroups(groups);
+    getActiveServiceTree()
+      .then((tree) => {
+        if (mounted) setServiceTree(tree);
       })
       .catch((err) => {
         console.error("Fetch services error:", err);
-        if (mounted) setServiceGroups([]);
+        if (mounted) setServiceTree([]);
       });
 
     return () => {
@@ -59,10 +59,36 @@ export default function Contact() {
   }, []);
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+      // A new category or subcategory clears the choices below it
+      ...(name === "category" && { subcategory: "", service: "" }),
+      ...(name === "subcategory" && { service: "" }),
+    }));
+  };
+
+  const selectedCategory = serviceTree?.find(
+    (category) => category.name === formData.category
+  );
+  const selectedSubcategory = selectedCategory?.subcategories.find(
+    (subcategory) => subcategory.name === formData.subcategory
+  );
+
+  // What to send: the chosen service's id, or else a note of what was chosen
+  const getServiceSelection = () => {
+    if (selectedSubcategory?.services.some((s) => s.id === formData.service)) {
+      return { serviceId: formData.service };
+    }
+
+    if (serviceTree?.length === 0) {
+      return { serviceNote: formData.service.trim() || undefined };
+    }
+
+    const parts = [formData.category, formData.subcategory].filter(Boolean);
+    return { serviceNote: parts.join(" > ") || undefined };
   };
 
   const handleSubmit = async (e) => {
@@ -73,14 +99,7 @@ export default function Contact() {
     setStatus(null);
 
     try {
-      const isListedService = serviceGroups?.some((group) =>
-        group.services.some((service) => service.id === formData.service)
-      );
-
-      await submitEnquiry(
-        formData,
-        isListedService ? formData.service : undefined
-      );
+      await submitEnquiry(formData, getServiceSelection());
       setFormData(emptyForm);
       setStatus({
         type: "success",
@@ -311,14 +330,14 @@ export default function Contact() {
 
             </div>
 
-            {/* Service */}
-            <div>
-              <label htmlFor="contact-service" className={labelStyle}>
-                Service Required
-              </label>
+            {/* Service: category, then subcategory, then service */}
+            {serviceTree?.length === 0 ? (
+              /* Services could not be loaded, so let visitors type one */
+              <div>
+                <label htmlFor="contact-service" className={labelStyle}>
+                  Service Required
+                </label>
 
-              {serviceGroups?.length === 0 ? (
-                /* Services could not be loaded, so let visitors type one */
                 <input
                   id="contact-service"
                   type="text"
@@ -329,33 +348,87 @@ export default function Contact() {
                   placeholder="e.g. ETP installation"
                   className={inputStyle}
                 />
-              ) : (
-                <select
-                  id="contact-service"
-                  name="service"
-                  value={formData.service}
-                  onChange={handleChange}
-                  disabled={!serviceGroups}
-                  className={`${inputStyle} cursor-pointer disabled:cursor-wait`}
-                >
-                  <option value="">
-                    {serviceGroups ? "Select a service" : "Loading services..."}
-                  </option>
+              </div>
+            ) : (
+              <>
+                <div>
+                  <label htmlFor="contact-category" className={labelStyle}>
+                    Service Category
+                  </label>
 
-                  {serviceGroups?.map((group) => (
-                    <optgroup key={group.name} label={group.name}>
-                      {group.services.map((service) => (
+                  <select
+                    id="contact-category"
+                    name="category"
+                    value={formData.category}
+                    onChange={handleChange}
+                    disabled={!serviceTree}
+                    className={`${inputStyle} cursor-pointer disabled:cursor-wait`}
+                  >
+                    <option value="">
+                      {serviceTree ? "Select a category" : "Loading services..."}
+                    </option>
+
+                    {serviceTree?.map((category) => (
+                      <option key={category.name} value={category.name}>
+                        {category.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="contact-subcategory" className={labelStyle}>
+                      Subcategory
+                    </label>
+
+                    <select
+                      id="contact-subcategory"
+                      name="subcategory"
+                      value={formData.subcategory}
+                      onChange={handleChange}
+                      disabled={!selectedCategory}
+                      className={`${inputStyle} cursor-pointer disabled:cursor-not-allowed disabled:bg-[#f7f9f8]`}
+                    >
+                      <option value="">
+                        {selectedCategory ? "Select a subcategory" : "Select a category first"}
+                      </option>
+
+                      {selectedCategory?.subcategories.map((subcategory) => (
+                        <option key={subcategory.name} value={subcategory.name}>
+                          {subcategory.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="contact-service" className={labelStyle}>
+                      Service
+                    </label>
+
+                    <select
+                      id="contact-service"
+                      name="service"
+                      value={formData.service}
+                      onChange={handleChange}
+                      disabled={!selectedSubcategory}
+                      className={`${inputStyle} cursor-pointer disabled:cursor-not-allowed disabled:bg-[#f7f9f8]`}
+                    >
+                      <option value="">
+                        {selectedSubcategory ? "Select a service" : "Select a subcategory first"}
+                      </option>
+
+                      {selectedSubcategory?.services.map((service) => (
                         <option key={service.id} value={service.id}>
                           {service.name}
                         </option>
                       ))}
-                    </optgroup>
-                  ))}
-
-                  <option value={OTHER_SERVICE}>{OTHER_SERVICE}</option>
-                </select>
-              )}
-            </div>
+                    </select>
+                  </div>
+                </div>
+              </>
+            )}
 
             {/* Requirements */}
             <div>
