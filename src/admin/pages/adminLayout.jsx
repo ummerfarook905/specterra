@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/authContext";
+import footerLogo from "../../assets/footer.png";
 import {
   Menu,
   X,
@@ -45,7 +46,7 @@ export default function AdminLayout() {
 
           {/* Logo */}
           <img
-            src="/src/assets/footer.png"
+            src={footerLogo}
             alt="Specterra Logo"
             className="h-12 w-auto max-w-[190px] object-contain"
           />
